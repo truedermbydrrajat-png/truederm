@@ -1,0 +1,244 @@
+"""Build the Truederm site for GitHub Pages.
+
+Turns the single-page site (index.html, with #/ links) into real pages:
+  - every page gets its own address, e.g. /treatments/acne-treatment/
+  - each page is pre-rendered (content is in the HTML, not only added by JavaScript)
+  - each page gets its own <title>, meta description, canonical and social tags
+  - sitemap.xml lists every page
+Old #/ links keep working: they are rewritten to the new address in the browser.
+
+Usage: python3 seo/build.py index.html seo/head.html _site
+Needs: pip install playwright && python3 -m playwright install chromium
+"""
+import html
+import json
+import re
+import sys
+import threading
+from datetime import datetime, timezone
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+SITE = "https://truederm.in"
+BRAND = "Truederm by Dr. Rajat"
+
+# Descriptions for the fixed pages (treatment and blog pages use their own summaries).
+PAGE_DESC = {
+    "": "Skin, hair and aesthetic treatments by Dr. Rajat, MD Dermatology (PGIMER Chandigarh), ex-AIIMS New Delhi. Evidence-based, minimal and affordable care in Lajpat Nagar, New Delhi.",
+    "about-dr-rajat": "Dr. Rajat Choudhary is a dermatologist and dermatosurgeon trained at AIIMS New Delhi and PGIMER Chandigarh, practising at Truederm in Lajpat Nagar II, New Delhi.",
+    "about-clinic": "Truederm by Dr. Rajat is a doctor-led skin, hair and aesthetics clinic in Lajpat Nagar II, New Delhi. See the clinic, timings and how a visit works.",
+    "conditions": "Skin, hair and nail conditions treated at Truederm, Lajpat Nagar: acne, acne scars, pigmentation, hair fall, vitiligo, warts, moles and more.",
+    "treatments": "All treatments at Truederm by Dr. Rajat, Lajpat Nagar: acne scar treatment, lasers, PRP, hair transplant, vitiligo surgery, Botox, fillers and more.",
+    "before-after": "Before and after results of acne scar, pigmentation, hair and skin treatments by Dr. Rajat at Truederm, Lajpat Nagar, New Delhi.",
+    "reviews": "Patient reviews of Dr. Rajat and Truederm, Lajpat Nagar, New Delhi, from Google and Practo.",
+    "blog": "Dr. Rajat explains: clear, evidence-based articles on acne scars, hair fall, pigmentation, fillers, sunscreen and vitiligo.",
+    "faqs": "Answers to common questions about appointments, fees, treatments and visiting Truederm by Dr. Rajat in Lajpat Nagar, New Delhi.",
+    "contact": "Book an appointment with Dr. Rajat at Truederm, A-10 Lajpat Nagar II, New Delhi. Call or WhatsApp +91 93116 46433. Open Mon, Wed to Sun, 10 am to 7 pm.",
+}
+
+# Addresses from the old website, sent to the closest new page.
+OLD_REDIRECTS = {
+    "about": "/about-dr-rajat/", "about-us": "/about-dr-rajat/",
+    "services": "/treatments/", "service": "/treatments/",
+    "blogs": "/blog/", "contact-us": "/contact/", "contact": "/contact/",
+}
+
+
+def patch_js_and_links(src: str) -> str:
+    """Switch the site from #/page links to real /page/ addresses."""
+    s = src
+    n_before = s.count("#/")
+
+    # Highlight of the current menu item.
+    old = 'l.getAttribute("href")===`#/${a||""}`'
+    assert old in s, "nav highlight code not found"
+    s = s.replace(old, 'l.getAttribute("href")===(a?`/${a}/`:"/")')
+
+    # Every remaining #/ link -> /path/ (keeping any ?query).
+    def repl(m):
+        path, query = m.group(1), m.group(2) or ""
+        return "/" + (path + "/" if path else "") + query
+    s = re.sub(r'#/((?:[A-Za-z0-9_.\-/]|\$\{[^}]*\})*)(\?[^"\'`\s<]*)?', repl, s)
+    assert "#/" not in s, "some #/ links were not converted"
+    # Router reads the address bar path instead of the #.
+    old = 'const raw = location.hash.replace(/^#\\/?/,"");'
+    assert old in s, "router code not found"
+    s = s.replace(old, 'const raw = location.hash.startsWith("#/") ? location.hash.slice(2).replace(/\\/+(?=\\?|$)/,"") : location.pathname.replace(/^\\/+|\\/+$/g,"") + location.search;')
+
+    # Treatment page titles name the area, e.g. "Acne Treatment in Lajpat Nagar, Delhi".
+    old = 'document.title = `${title || "Truederm"} | Truederm by Dr. Rajat`;'
+    assert old in s, "title code not found"
+    s = s.replace(old, 'document.title = `${title || "Truederm"}${a==="treatments"&&b&&title?" in Lajpat Nagar, Delhi":""} | Truederm by Dr. Rajat`;')
+
+    # Navigation: old #/ links are converted, clicks on /links don't reload the page.
+    old = 'window.addEventListener("hashchange", route);'
+    assert old in s, "hashchange listener not found"
+    s = s.replace(old, (
+        'if(location.hash.startsWith("#/")){ const p=location.hash.slice(2).split("?"); const c=p[0].replace(/\\/+$/,""); '
+        'history.replaceState(null,"","/"+(c?c+"/":"")+(p[1]?"?"+p[1]:"")); }\n'
+        '  window.addEventListener("popstate", route);\n'
+        '  document.addEventListener("click", e => { const a=e.target.closest("a"); '
+        'if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==="_blank") return; '
+        'const h=a.getAttribute("href"); if(!h||!h.startsWith("/")||h.startsWith("//")) return; '
+        'e.preventDefault(); if(h!==location.pathname+location.search) history.pushState(null,"",h); route(); });'
+    ))
+
+    print(f"converted {n_before} #/ links")
+    return s
+
+
+def add_global_head(s: str, head_extra: str) -> str:
+    assert "</head>" in s
+    return s.replace("</head>", head_extra + "\n</head>", 1)
+
+
+def page_head(path: str, title: str, desc: str, extra_ld=None) -> str:
+    url = f"{SITE}/{path + '/' if path else ''}"
+    t, d = html.escape(title, quote=True), html.escape(desc, quote=True)
+    out = [
+        f'<link rel="canonical" href="{url}">',
+        f'<meta property="og:url" content="{url}">',
+        f'<meta property="og:title" content="{t}">',
+        f'<meta property="og:description" content="{d}">',
+        f'<meta name="twitter:title" content="{t}">',
+        f'<meta name="twitter:description" content="{d}">',
+    ]
+    for ld in extra_ld or []:
+        out.append('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+    return "\n".join(out)
+
+
+def clip(text: str, n=158) -> str:
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) <= n:
+        return text
+    cut = text[:n].rsplit(" ", 1)[0].rstrip(",;:")
+    return cut + "…"
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def prerender(template_dir: Path):
+    """Open every page in headless Chrome and collect its content and details."""
+    from playwright.sync_api import sync_playwright
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(template_dir)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}/"
+    pages = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        pg = browser.new_page()
+        # Keep pre-rendering offline: block maps, fonts and other outside requests.
+        pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) or r.request.url.startswith("data:") else r.abort())
+        pg.goto(base, wait_until="load")
+        routes = pg.evaluate("""() => [""].concat(
+            Object.keys(TITLES).filter(k => k),
+            T.map(t => "treatments/" + t.slug),
+            POSTS.map(p => "blog/" + p.slug))""")
+        for r in routes:
+            pg.evaluate("r => { history.pushState(null, '', '/' + (r ? r + '/' : '')); route(); }", r)
+            info = pg.evaluate("""() => {
+                const app = document.querySelector('#app').cloneNode(true);
+                app.querySelectorAll('iframe, .mapbox .mapopen').forEach(e => e.remove());
+                const [a, b] = location.pathname.replace(/^\\/+|\\/+$/g, '').split('/');
+                let desc = null, ld = null;
+                if (a === 'treatments' && b) { const t = bySlug[b]; desc = t.short; ld = {name: t.name, group: (GROUPS.find(g => g.id === t.group) || {}).name}; }
+                if (a === 'blog' && b) { const p = POSTS.find(p => p.slug === b); desc = p.excerpt; ld = {title: p.title}; }
+                return {title: document.title, app: app.innerHTML, desc, ld,
+                        notfound: !!document.querySelector('#app') && /Page not found/.test(document.title)};
+            }""")
+            assert not info["notfound"], f"route {r} rendered as not found"
+            info["path"] = r
+            pages.append(info)
+        faqs = pg.evaluate("() => FAQS")
+        browser.close()
+    srv.shutdown()
+    return pages, faqs
+
+
+def main():
+    src, head_file, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+    out.mkdir(parents=True, exist_ok=True)
+    s = patch_js_and_links(src.read_text(encoding="utf-8"))
+    s = add_global_head(s, head_file.read_text(encoding="utf-8"))
+
+    # Template (no per-page tags yet) used for pre-rendering.
+    tmp = out / "_template"
+    tmp.mkdir(exist_ok=True)
+    (tmp / "index.html").write_text(s, encoding="utf-8")
+    pages, faqs = prerender(tmp)
+    (tmp / "index.html").unlink()
+    tmp.rmdir()
+
+    app_open = '<main id="app">'
+    i = s.index(app_open) + len(app_open)
+    j = s.index("</main>", i)
+    title_re = re.compile(r"<title>.*?</title>", re.S)
+    desc_re = re.compile(r'<meta name="description" content="[^"]*">')
+    assert title_re.search(s) and desc_re.search(s)
+
+    for p in pages:
+        path = p["path"]
+        desc = clip(p["desc"] + " Truederm by Dr. Rajat, Lajpat Nagar, New Delhi.") if p["desc"] else PAGE_DESC.get(path, PAGE_DESC[""])
+        title = p["title"] if path else "Dermatologist in Lajpat Nagar, South Delhi | Truederm by Dr. Rajat"
+        url = f"{SITE}/{path + '/' if path else ''}"
+        ld = []
+        if path:
+            crumbs = [("Home", f"{SITE}/")]
+            parts = path.split("/")
+            if len(parts) == 2:
+                parent = {"treatments": "Treatments", "blog": "Dr. Rajat explains"}[parts[0]]
+                crumbs.append((parent, f"{SITE}/{parts[0]}/"))
+            crumbs.append((title.split(" | ")[0], url))
+            ld.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": n + 1, "name": nm, "item": u} for n, (nm, u) in enumerate(crumbs)]})
+        if path.startswith("treatments/"):
+            ld.append({"@context": "https://schema.org", "@type": "MedicalWebPage", "name": title.split(" | ")[0], "url": url,
+                       "description": desc, "about": {"@type": "MedicalProcedure", "name": p["ld"]["name"]},
+                       "reviewedBy": {"@type": "Physician", "name": "Dr. Rajat Choudhary"},
+                       "provider": {"@id": f"{SITE}/#clinic"}})
+        if path.startswith("blog/"):
+            ld.append({"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["ld"]["title"], "url": url,
+                       "description": desc, "author": {"@type": "Physician", "name": "Dr. Rajat Choudhary"},
+                       "publisher": {"@id": f"{SITE}/#clinic"}, "mainEntityOfPage": url})
+        if path == "faqs":
+            ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]})
+
+        doc = s[:i] + p["app"] + s[j:]
+        doc = title_re.sub(lambda m: f"<title>{html.escape(title)}</title>", doc, count=1)
+        doc = desc_re.sub(lambda m: f'<meta name="description" content="{html.escape(desc, quote=True)}">', doc, count=1)
+        doc = doc.replace("</head>", page_head(path, title, desc, ld) + "\n</head>", 1)
+        dest = out / path / "index.html" if path else out / "index.html"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(doc, encoding="utf-8")
+        print(f"page /{path + '/' if path else ''}  ->  {title}")
+
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    urls = "\n".join(
+        f"  <url><loc>{SITE}/{p['path'] + '/' if p['path'] else ''}</loc><lastmod>{today}</lastmod>"
+        f"<priority>{'1.0' if not p['path'] else '0.8' if p['path'].startswith(('treatments', 'contact')) else '0.6'}</priority></url>"
+        for p in pages)
+    (out / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n',
+        encoding="utf-8")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+    redirects = json.dumps(OLD_REDIRECTS)
+    (out / "404.html").write_text(
+        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Truederm by Dr. Rajat</title>'
+        '<meta name="robots" content="noindex"><script>(function(){var m=' + redirects + ';'
+        'var p=location.pathname.replace(/^\\/+|\\/+$/g,"").toLowerCase().split("/")[0];'
+        'location.replace(m[p]||"/");})();</script></head><body><a href="/">Go to Truederm home page</a></body></html>\n',
+        encoding="utf-8")
+    (out / "CNAME").write_text("truederm.in\n", encoding="utf-8")
+    (out / ".nojekyll").write_text("", encoding="utf-8")
+    print(f"built {len(pages)} pages")
+
+
+if __name__ == "__main__":
+    main()
