@@ -36,43 +36,17 @@ jobs:
         with:
           commit_message: Unzip website files
 
-      - name: Build site + SEO files
-        run: |
-          set -e
-          mkdir -p _site
-          cp index.html _site/index.html
-          python3 - <<'PY'
-          p = "_site/index.html"
-          s = open(p, encoding="utf-8").read()
-          extra = open("seo/head.html", encoding="utf-8").read()
-          assert "</head>" in s
-          s = s.replace("</head>", extra + "\n</head>", 1)
-          open(p, "w", encoding="utf-8").write(s)
-          PY
-          TODAY=$(date -u +%F)
-          cat > _site/robots.txt <<EOF
-          User-agent: *
-          Allow: /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-          Sitemap: https://truederm.in/sitemap.xml
-          EOF
-          cat > _site/sitemap.xml <<EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-            <url>
-              <loc>https://truederm.in/</loc>
-              <lastmod>${TODAY}</lastmod>
-              <changefreq>weekly</changefreq>
-              <priority>1.0</priority>
-            </url>
-          </urlset>
-          EOF
-          cat > _site/404.html <<'EOF'
-          <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Truederm by Dr. Rajat</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/"><script>location.replace("/");</script></head><body><a href="/">Go to Truederm home page</a></body></html>
-          EOF
-          echo "truederm.in" > _site/CNAME
-          touch _site/.nojekyll
-          ls -la _site
+      - name: Install headless browser for pre-rendering
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Build pages, sitemap and SEO tags
+        run: python seo/build.py index.html seo/head.html _site
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
