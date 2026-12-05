@@ -485,6 +485,24 @@ img.avatar{object-fit:cover}
   .ba .lbl{font-size:.72rem}
   .cmp:has(.ba.wd) .ba{max-width:none}
 }
+
+/* videos + anniversary */
+.vid{position:relative;border-radius:22px;overflow:hidden;background:#0e3a3f;aspect-ratio:9/16;width:100%;max-width:340px;justify-self:center;box-shadow:0 18px 40px rgba(14,58,63,.25)}
+.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vid .vbtn{position:absolute;right:12px;bottom:12px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#0e3a3f;font-weight:600;font-size:.8rem;line-height:1;padding:9px 13px;cursor:pointer}
+.anniv{background:var(--deep);color:#d9eef0}
+.anniv .agrid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.anniv h2{color:#fff}.anniv .lede{color:#cfe7ea}
+.anniv .yr{display:inline-block;background:var(--sun);color:var(--ink);font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:14px;font-size:.9rem}
+.anniv ul{padding-left:1.1em;margin:18px 0 26px}.anniv li{margin:6px 0}
+.astrip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:40px;padding-bottom:10px;scrollbar-width:thin}
+.astrip figure{flex:0 0 min(78vw,360px);margin:0;scroll-snap-align:start;border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:#13474d}
+.astrip img{width:100%;height:100%;object-fit:cover;display:block}
+.astrip-nav{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.astrip-nav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:1.2rem;cursor:pointer}
+.vcap{font-size:.88rem;color:var(--muted);margin-top:8px}
+.vrow{max-width:320px;margin:1.6em 0}
+@media (max-width:860px){.anniv .agrid{grid-template-columns:1fr;gap:28px}.anniv .vid{max-width:300px}}
 </style>
 </head>
 <body>
@@ -581,6 +599,21 @@ img.avatar{object-fit:cover}
     <p style="margin-top:22px"><a class="btn btn-line" href="#/conditions">All conditions</a></p>
   </div></section>
 
+  <section class="anniv"><div class="wrap">
+    <div class="agrid">
+    <div>
+      <span class="yr">1 year of Truederm</span>
+      <h2>Thank you for our first year</h2>
+      <p class="lede">In October 2026, Truederm by Dr. Rajat turned one. We celebrated at the clinic with the patients, friends and colleagues who have trusted us since we opened in Lajpat Nagar.</p>
+      <ul><li>A full year of doctor-led skin, hair and aesthetic care</li><li>Every consultation and procedure by Dr. Rajat himself</li><li>Rated 5.0 on Google by our patients</li></ul>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-sun" href="#/contact">Book appointment</a><a class="btn" style="border-color:#fff;color:#fff" href="#/about-clinic">Tour the clinic</a></div>
+    </div>
+    <div class="vid"><video class="lv" data-src="/media/anniversary.mp4" poster="/media/anniversary.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Truederm first anniversary celebration at the clinic in Lajpat Nagar"></video><button class="vbtn" type="button">Pause</button></div>
+    </div>
+    <div class="astrip" id="astrip"><figure><img src="/media/anniversary/DSC_5162.webp" alt="Truederm first anniversary celebration, photo 1" loading="lazy" width="900" height="675"></figure><figure><img src="/media/anniversary/DSC_5076.webp" alt="Truederm first anniversary celebration, photo 2" loading="lazy" width="900" height="675"></figure><figure><img src="/media/anniversary/DSC_5189.webp" alt="Truederm first anniversary celebration, photo 3" loading="lazy" width="900" height="675"></figure><figure><img src="/media/anniversary/DSC_5109.webp" alt="Truederm first anniversary celebration, photo 4" loading="lazy" width="900" height="675"></figure><figure><img src="/media/anniversary/DSC_5204.webp" alt="Truederm first anniversary celebration, photo 5" loading="lazy" width="900" height="675"></figure><figure><img src="/media/anniversary/DSC_5143.webp" alt="Truederm first anniversary celebration, photo 6" loading="lazy" width="900" height="675"></figure><figure><img src="/media/anniversary/DSC_5219.webp" alt="Truederm first anniversary celebration, photo 7" loading="lazy" width="900" height="675"></figure><figure><img src="/media/anniversary/DSC_5170.webp" alt="Truederm first anniversary celebration, photo 8" loading="lazy" width="900" height="675"></figure><figure><img src="/media/anniversary/DSC_5225.webp" alt="Truederm first anniversary celebration, photo 9" loading="lazy" width="900" height="675"></figure><figure><img src="/media/anniversary/DSC_5238.webp" alt="Truederm first anniversary celebration, photo 10" loading="lazy" width="900" height="675"></figure></div>
+    <div class="astrip-nav"><button type="button" data-d="-1" aria-label="Previous photos">‹</button><button type="button" data-d="1" aria-label="Next photos">›</button></div>
+  </div></section>
+
   <section class="mist"><div class="wrap">
     <div class="revhead"><div><h2>Real results</h2><p class="lede">Before and after photos of Dr. Rajat’s patients, shared with their consent. Results vary from person to person.</p></div><a class="btn btn-teal" href="#/before-after">See all results</a></div>
     <div class="cmpgrid" style="margin-top:28px"><figure class="cmp" data-c="acne"><div class="ba p45"><div class="layer before im im-r-acne1_b" role="img" aria-label="Before: Severe inflammatory acne"></div><div class="layer after im im-r-acne1_a" role="img" aria-label="After: Severe inflammatory acne" style="clip-path: inset(0px 0px 0px 50%);"></div>
@@ -640,6 +673,7 @@ img.avatar{object-fit:cover}
       <p>He completed observerships in surgical dermatology, including Mohs micrographic surgery for skin cancer, at Texas Surgical Dermatology in Houston, USA, and at Venkat Center for Skin, ENT &amp; Plastic Surgery in Bengaluru.</p>
       <h2>Recognition</h2>
       <ul class="ticks"><li>Best Young Researcher, DERMACON 2024</li><li>Presenter at international and national conferences, including the American Academy of Dermatology (AAD) 2023</li><li>Winner of several scientific paper competitions and quizzes</li></ul>
+      <div class="vrow"><div class="vid"><video class="lv" data-src="/media/credentials.mp4" poster="/media/credentials.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Dr. Rajat's certificates and awards at Truederm"></video><button class="vbtn" type="button">Pause</button></div><p class="vcap">Certificates and awards in Dr. Rajat's room.</p></div>
       <h2>How he practises</h2>
       <p>Dr. Rajat believes that listening to every complaint is the best medicine. He prescribes treatment that is evidence-based, necessary, minimal and affordable, and he explains what results to realistically expect before any procedure.</p>
       <p>His areas of interest include acne and acne scars, hair fall, pigmentation, drug reactions, fungal infections, skin cancer, and the use of artificial intelligence in dermatology.</p>
@@ -657,7 +691,9 @@ img.avatar{object-fit:cover}
       <ol class="steps"><li>A detailed conversation about your concern and history</li><li>Examination, including dermoscopy where useful</li><li>A clear plan with costs and expected results explained</li><li>Follow-up visits to track progress with photographs</li></ol>
     </div>
     <div>
-      <div class="gal">
+      <div class="vid"><video class="lv" data-src="/media/clinic-tour.mp4" poster="/media/clinic-tour.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Walk-through of the Truederm clinic in Lajpat Nagar"></video><button class="vbtn" type="button">Pause</button></div>
+      <p class="vcap">A quick walk through Truederm, Lajpat Nagar II.</p>
+      <div class="gal" style="margin-top:22px">
         <figure><div class="pic im-consult" role="img" aria-label="Dr. Rajat's consultation room at Truederm"></div><figcaption>Consultation room</figcaption></figure>
         <figure><div class="pic im-rooms" role="img" aria-label="Procedure rooms at Truederm"></div><figcaption>Procedure rooms</figcaption></figure>
       </div>
@@ -1891,6 +1927,10 @@ function ctaBlock(title="Not sure which treatment you need?", text="Start with a
   return `<section><div class="wrap"><div class="cta"><div><h2>${title}</h2><p>${text}</p></div>
   <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-sun" href="#/contact">Book appointment</a><a class="btn" style="border-color:#fff;color:#fff" href="${waLink()}" target="_blank" rel="noopener">Chat on WhatsApp</a></div></div></div></section>`;
 }
+const ANNIV_PICS = ["DSC_5162","DSC_5076","DSC_5189","DSC_5109","DSC_5204","DSC_5143","DSC_5219","DSC_5170","DSC_5225","DSC_5238"];
+function vidBox(name, label){
+  return `<div class="vid"><video class="lv" data-src="/media/${name}.mp4" poster="/media/${name}.jpg" muted loop playsinline preload="none" aria-label="${esc(label)}"></video><button class="vbtn" type="button">Pause</button></div>`;
+}
 function faqList(list){ return list.map(([q,a]) => `<details class="q"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join(""); }
 function tIndex(){
   return `<div class="tgrid">${GROUPS.map(g => `<details class="tcol" open><summary><h3>${g.name}</h3></summary>${T.filter(t=>t.group===g.id).map(t=>`<a href="#/treatments/${t.slug}">${esc(t.name)}</a>`).join("")}</details>`).join("")}</div>`;
@@ -2051,6 +2091,21 @@ home(){
     <p style="margin-top:22px"><a class="btn btn-line" href="#/conditions">All conditions</a></p>
   </div></section>
 
+  <section class="anniv"><div class="wrap">
+    <div class="agrid">
+    <div>
+      <span class="yr">1 year of Truederm</span>
+      <h2>Thank you for our first year</h2>
+      <p class="lede">In October 2026, Truederm by Dr. Rajat turned one. We celebrated at the clinic with the patients, friends and colleagues who have trusted us since we opened in Lajpat Nagar.</p>
+      <ul><li>A full year of doctor-led skin, hair and aesthetic care</li><li>Every consultation and procedure by Dr. Rajat himself</li><li>Rated ${CONFIG.google.rating} on Google by our patients</li></ul>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-sun" href="#/contact">Book appointment</a><a class="btn" style="border-color:#fff;color:#fff" href="#/about-clinic">Tour the clinic</a></div>
+    </div>
+    ${vidBox("anniversary","Truederm first anniversary celebration at the clinic in Lajpat Nagar")}
+    </div>
+    <div class="astrip" id="astrip">${ANNIV_PICS.map((p,i)=>`<figure><img src="/media/anniversary/${p}.webp" alt="Truederm first anniversary celebration, photo ${i+1}" loading="lazy" width="900" height="675"></figure>`).join("")}</div>
+    <div class="astrip-nav"><button type="button" data-d="-1" aria-label="Previous photos">‹</button><button type="button" data-d="1" aria-label="Next photos">›</button></div>
+  </div></section>
+
   <section class="mist"><div class="wrap">
     <div class="revhead"><div><h2>Real results</h2><p class="lede">Before and after photos of Dr. Rajat’s patients, shared with their consent. Results vary from person to person.</p></div><a class="btn btn-teal" href="#/before-after">See all results</a></div>
     <div class="cmpgrid" style="margin-top:28px">${["acne1","scar1","rev2"].map(k=>cmpItem(RESULTS.find(r=>r.k===k))).join("")}</div>
@@ -2100,6 +2155,7 @@ home(){
       <p>He completed observerships in surgical dermatology, including Mohs micrographic surgery for skin cancer, at Texas Surgical Dermatology in Houston, USA, and at Venkat Center for Skin, ENT &amp; Plastic Surgery in Bengaluru.</p>
       <h2>Recognition</h2>
       <ul class="ticks"><li>Best Young Researcher, DERMACON 2024</li><li>Presenter at international and national conferences, including the American Academy of Dermatology (AAD) 2023</li><li>Winner of several scientific paper competitions and quizzes</li></ul>
+      <div class="vrow">${vidBox("credentials","Dr. Rajat's certificates and awards at Truederm")}<p class="vcap">Certificates and awards in Dr. Rajat's room.</p></div>
       <h2>How he practises</h2>
       <p>Dr. Rajat believes that listening to every complaint is the best medicine. He prescribes treatment that is evidence-based, necessary, minimal and affordable, and he explains what results to realistically expect before any procedure.</p>
       <p>His areas of interest include acne and acne scars, hair fall, pigmentation, drug reactions, fungal infections, skin cancer, and the use of artificial intelligence in dermatology.</p>
@@ -2120,7 +2176,9 @@ home(){
       <ol class="steps"><li>A detailed conversation about your concern and history</li><li>Examination, including dermoscopy where useful</li><li>A clear plan with costs and expected results explained</li><li>Follow-up visits to track progress with photographs</li></ol>
     </div>
     <div>
-      <div class="gal">
+      ${vidBox("clinic-tour","Walk-through of the Truederm clinic in Lajpat Nagar")}
+      <p class="vcap">A quick walk through Truederm, Lajpat Nagar II.</p>
+      <div class="gal" style="margin-top:22px">
         <figure><div class="pic im-consult" role="img" aria-label="Dr. Rajat's consultation room at Truederm"></div><figcaption>Consultation room</figcaption></figure>
         <figure><div class="pic im-rooms" role="img" aria-label="Procedure rooms at Truederm"></div><figcaption>Procedure rooms</figcaption></figure>
       </div>
@@ -2290,6 +2348,8 @@ function bind(){
     document.querySelectorAll("#baGrid > .cmp, .bacase").forEach(d => d.style.display = (b.dataset.f==="all"||d.dataset.c===b.dataset.f) ? "" : "none");
   }));
   if(matchMedia("(max-width:640px)").matches) document.querySelectorAll("details.tcol").forEach(d=>d.removeAttribute("open"));
+  setupVideos();
+  document.querySelectorAll(".astrip-nav button").forEach(b=>b.addEventListener("click",()=>{ const st=$("#astrip"); st.scrollBy({left:(+b.dataset.d)*st.clientWidth*0.8,behavior:"smooth"}); }));
   loadMaps(); loadGoogleReviews();
   const f = $("#bk");
   if(f) setupBooking(f);
@@ -2343,6 +2403,15 @@ function setupBooking(f){
     window.open(waLink(msg), "_blank", "noopener");
     toast("WhatsApp is open with your booking. Press send to confirm.");
   });
+}
+function setupVideos(){
+  const vids=[...document.querySelectorAll("video.lv")];
+  vids.forEach(v=>{ const b=v.parentElement.querySelector(".vbtn");
+    if(b) b.addEventListener("click",()=>{ if(v.paused){ v.dataset.user=""; if(!v.src) v.src=v.dataset.src; v.play().catch(()=>{}); b.textContent="Pause"; } else { v.dataset.user="paused"; v.pause(); b.textContent="Play"; } }); });
+  if(!("IntersectionObserver" in window)){ vids.forEach(v=>{ v.src=v.dataset.src; v.play().catch(()=>{}); }); return; }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target;
+    if(e.isIntersecting){ if(!v.src) v.src=v.dataset.src; if(v.dataset.user!=="paused") v.play().catch(()=>{}); } else v.pause(); }),{threshold:.35});
+  vids.forEach(v=>io.observe(v));
 }
 function toast(t){ const el=$("#toast"); el.textContent=t; el.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display="none",4500); }
 function closeAll(){ document.querySelectorAll(".dd").forEach(d=>{d.classList.remove("open"); d.querySelector("button").setAttribute("aria-expanded","false");}); $("#navt").checked = false; }
