@@ -10,6 +10,7 @@ Old #/ links keep working: they are rewritten to the new address in the browser.
 Usage: python3 seo/build.py index.html seo/head.html _site
 Needs: pip install playwright && python3 -m playwright install chromium
 """
+import hashlib
 import html
 import json
 import re
@@ -26,10 +27,10 @@ BRAND = "Truederm by Dr. Rajat"
 
 # Descriptions for the fixed pages (treatment and blog pages use their own summaries).
 PAGE_DESC = {
-    "": "Skin, hair and aesthetic treatments by Dr. Rajat, MD Dermatology (PGIMER Chandigarh), ex-faculty, AIIMS New Delhi. Evidence-based, minimal and affordable care in Lajpat Nagar, New Delhi.",
+    "": "Dermatologist and skin specialist in Lajpat Nagar, Delhi. Dr. Rajat, ex-faculty AIIMS New Delhi, MD (PGIMER): acne scars, hair transplant, lasers and skin surgery.",
     "about-dr-rajat": "Dr. Rajat Choudhary is a dermatologist and dermatosurgeon former faculty at AIIMS New Delhi, trained at PGIMER Chandigarh, practising at Truederm in Lajpat Nagar II, New Delhi.",
     "about-clinic": "Truederm by Dr. Rajat is a doctor-led skin, hair and aesthetics clinic in Lajpat Nagar II, New Delhi. See the clinic, timings and how a visit works.",
-    "conditions": "Skin, hair and nail conditions treated at Truederm, Lajpat Nagar: acne, acne scars, pigmentation, hair fall, vitiligo, warts, moles and more.",
+    "conditions": "Skin, hair and nail conditions treated by Dr. Rajat in Lajpat Nagar, Delhi: acne, acne scars, pigmentation, hair fall, vitiligo, xanthelasma, lipoma, cysts, hidradenitis and skin cancer.",
     "treatments": "Treatments by Dr. Rajat in Lajpat Nagar, Delhi: acne scars, nanofat, FUE hair transplant, electrolysis, xanthelasma, lipoma, cyst and skin cancer surgery, lasers and more.",
     "before-after": "Before and after results of acne, acne scar, scar revision, xanthelasma excision and aesthetic treatments by Dr. Rajat at Truederm, Lajpat Nagar, New Delhi.",
     "reviews": "Patient reviews of Dr. Rajat and Truederm, Lajpat Nagar, New Delhi, from Google and Practo.",
@@ -86,6 +87,29 @@ def patch_js_and_links(src: str) -> str:
     ))
 
     print(f"converted {n_before} #/ links")
+    return s
+
+
+def externalize_images(s: str, dirs) -> str:
+    """Move embedded base64 images into cached files under /media/img/ so pages stay light."""
+    ext = {"webp": "webp", "png": "png", "jpeg": "jpg", "jpg": "jpg", "svg+xml": "svg"}
+    def repl(m):
+        kind, data = m.group(1), m.group(2)
+        raw = __import__("base64").b64decode(data)
+        name = hashlib.sha1(raw).hexdigest()[:14] + "." + ext[kind]
+        for d in dirs:
+            p = Path(d) / "media" / "img"
+            p.mkdir(parents=True, exist_ok=True)
+            if not (p / name).exists():
+                (p / name).write_bytes(raw)
+        return "/media/img/" + name
+    before = len(s)
+    s = re.sub(r"data:image/(webp|png|jpeg|jpg|svg\+xml);base64,([A-Za-z0-9+/=]+)", repl, s)
+    print(f"page size {before // 1024} KB -> {len(s) // 1024} KB")
+    # Load the hero photo first (largest image on the home page).
+    m = re.search(r"\.im-hero\{background-image:url\((/media/img/[^)]+)\)", s)
+    if m:
+        s = s.replace("</head>", f'<link rel="preload" as="image" href="{m.group(1)}" fetchpriority="high">\n</head>', 1)
     return s
 
 
@@ -198,14 +222,17 @@ def main():
     # Template (no per-page tags yet) used for pre-rendering.
     tmp = out / "_template"
     tmp.mkdir(exist_ok=True)
+    s = externalize_images(s, [tmp, out])
+    media_src = src.parent / "media"
+    if media_src.is_dir():
+        shutil.copytree(media_src, tmp / "media", dirs_exist_ok=True)
     (tmp / "index.html").write_text(s, encoding="utf-8")
     pages, faqs, treat, og_jpg, icons = prerender(tmp)
     (out / "og-image.jpg").write_bytes(og_jpg)
     for name, data in icons.items():
         (out / name).write_bytes(data)
     tmap = {t["slug"]: t for t in treat}
-    (tmp / "index.html").unlink()
-    tmp.rmdir()
+    shutil.rmtree(tmp)
 
     app_open = '<main id="app">'
     i = s.index(app_open) + len(app_open)
@@ -217,7 +244,7 @@ def main():
     for p in pages:
         path = p["path"]
         desc = clip(p["desc"] + " Truederm by Dr. Rajat, Lajpat Nagar, New Delhi.") if p["desc"] else PAGE_DESC.get(path, PAGE_DESC[""])
-        title = p["title"] if path else "Dermatologist in Lajpat Nagar, South Delhi | Truederm by Dr. Rajat"
+        title = p["title"] if path else "Dermatologist & Skin Specialist in Lajpat Nagar, Delhi | Truederm by Dr. Rajat"
         url = f"{SITE}/{path + '/' if path else ''}"
         ld = []
         if path:
@@ -247,6 +274,13 @@ def main():
             ld.append({"@context": "https://schema.org", "@type": "MedicalClinic", "@id": f"{SITE}/#clinic",
                        "availableService": [{"@type": "MedicalProcedure", "name": t["name"],
                                              "url": f"{SITE}/treatments/{t['slug']}/"} for t in treat]})
+        vids = {"": [("anniversary", "Truederm by Dr. Rajat turns one", "Highlights from the first anniversary celebration at Truederm by Dr. Rajat, Lajpat Nagar II, New Delhi.")],
+                "about-clinic": [("clinic-tour", "Tour of Truederm by Dr. Rajat, Lajpat Nagar", "A short walk through Truederm by Dr. Rajat: entrance, waiting lounge, reception and procedure rooms at A-10, Lajpat Nagar II, New Delhi.")],
+                "about-dr-rajat": [("credentials", "Dr. Rajat Choudhary's certificates and awards", "Certificates and awards of dermatologist Dr. Rajat Choudhary at Truederm, Lajpat Nagar, New Delhi.")]}
+        for slug, vname, vdesc in vids.get(path, []):
+            ld.append({"@context": "https://schema.org", "@type": "VideoObject", "name": vname, "description": vdesc,
+                       "thumbnailUrl": f"{SITE}/media/{slug}.jpg", "contentUrl": f"{SITE}/media/{slug}.mp4",
+                       "uploadDate": "2026-12-05", "publisher": {"@id": f"{SITE}/#clinic"}})
         if path.startswith("blog/"):
             ld.append({"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["ld"]["title"], "url": url,
                        "description": desc, "author": {"@type": "Physician", "name": "Dr. Rajat Choudhary"},
@@ -265,12 +299,17 @@ def main():
         print(f"page /{path + '/' if path else ''}  ->  {title}")
 
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    def img_tags(path):
+        if path == "":
+            names = [f"anniversary/{n}" for n in sorted(p.stem for p in (src.parent / "media" / "anniversary").glob("*.webp"))] if (src.parent / "media" / "anniversary").is_dir() else []
+            return "".join(f"<image:image><image:loc>{SITE}/media/{n}.webp</image:loc></image:image>" for n in names)
+        return ""
     urls = "\n".join(
         f"  <url><loc>{SITE}/{p['path'] + '/' if p['path'] else ''}</loc><lastmod>{today}</lastmod>"
-        f"<priority>{'1.0' if not p['path'] else '0.8' if p['path'].startswith(('treatments', 'contact')) else '0.6'}</priority></url>"
+        f"<priority>{'1.0' if not p['path'] else '0.8' if p['path'].startswith(('treatments', 'contact')) else '0.6'}</priority>{img_tags(p['path'])}</url>"
         for p in pages)
     (out / "sitemap.xml").write_text(
-        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n',
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n{urls}\n</urlset>\n',
         encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
     redirects = json.dumps(OLD_REDIRECTS)
