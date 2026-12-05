@@ -13,6 +13,7 @@ Needs: pip install playwright && python3 -m playwright install chromium
 import html
 import json
 import re
+import shutil
 import sys
 import threading
 from datetime import datetime, timezone
@@ -279,6 +280,9 @@ def main():
         'var p=location.pathname.replace(/^\\/+|\\/+$/g,"").toLowerCase().split("/")[0];'
         'location.replace(m[p]||"/");})();</script></head><body><a href="/">Go to Truederm home page</a></body></html>\n',
         encoding="utf-8")
+    media = src.parent / "media"
+    if media.is_dir():
+        shutil.copytree(media, out / "media", dirs_exist_ok=True)
     (out / "CNAME").write_text("truederm.in\n", encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     print(f"built {len(pages)} pages")
