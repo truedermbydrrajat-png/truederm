@@ -160,6 +160,7 @@ def prerender(template_dir: Path):
             info["path"] = r
             pages.append(info)
         faqs = pg.evaluate("() => FAQS")
+        logo_src = pg.evaluate("() => document.querySelector('.logo img').src")
         treat = pg.evaluate("() => T.map(t => ({slug: t.slug, name: t.name, faqs: t.faqs, group: (GROUPS.find(g => g.id === t.group) || {}).name}))")
         # Social share image (1200x630) made from the clinic photo already in the page.
         pg.set_viewport_size({"width": 1200, "height": 630})
@@ -169,9 +170,22 @@ def prerender(template_dir: Path):
           window.scrollTo(0,0); }""")
         pg.wait_for_timeout(300)
         og_jpg = pg.screenshot(type="jpeg", quality=85)
+        # Favicons: the "t" of the Truederm logo with a dot, so Google shows the brand instead of a globe.
+        icons = {}
+        for name, size, radius in (("favicon-48.png", 48, 11), ("favicon.png", 192, 44), ("apple-touch-icon.png", 180, 0)):
+            pg.set_viewport_size({"width": size, "height": size})
+            pg.evaluate("""([logo, n, r]) => { const k = n / 192;
+              document.body.style.cssText = 'margin:0;background:transparent';
+              document.body.innerHTML = `<div id="ic" style="width:${n}px;height:${n}px;border-radius:${r}px;background:#fff;position:relative;overflow:hidden">`
+                + `<div style="position:absolute;inset:0;background:url(${logo}) no-repeat;background-size:${1120*k}px ${310*k}px;background-position:${52*k}px ${-28*k}px"></div>`
+                + `<div style="position:absolute;left:${123*k}px;top:0;right:0;bottom:0;background:#fff"></div>`
+                + `<div style="position:absolute;width:${26*k}px;height:${26*k}px;border-radius:50%;background:#FFC928;left:${130*k}px;top:${136*k}px"></div></div>`; }""",
+                [logo_src, size, radius])
+            pg.wait_for_timeout(150)
+            icons[name] = pg.locator("#ic").screenshot(type="png", omit_background=True)
         browser.close()
     srv.shutdown()
-    return pages, faqs, treat, og_jpg
+    return pages, faqs, treat, og_jpg, icons
 
 
 def main():
@@ -184,8 +198,10 @@ def main():
     tmp = out / "_template"
     tmp.mkdir(exist_ok=True)
     (tmp / "index.html").write_text(s, encoding="utf-8")
-    pages, faqs, treat, og_jpg = prerender(tmp)
+    pages, faqs, treat, og_jpg, icons = prerender(tmp)
     (out / "og-image.jpg").write_bytes(og_jpg)
+    for name, data in icons.items():
+        (out / name).write_bytes(data)
     tmap = {t["slug"]: t for t in treat}
     (tmp / "index.html").unlink()
     tmp.rmdir()
