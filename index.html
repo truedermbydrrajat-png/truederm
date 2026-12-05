@@ -542,6 +542,19 @@ img.avatar{object-fit:cover}
 .astrip-nav button{border:1px solid var(--line);color:var(--ink);background:#fff}
 @media (max-width:860px){.anniv .agrid{grid-template-columns:1fr;gap:40px}.aframe .vid{width:260px}.abadge{left:-14px}.astats small{font-size:.78rem}}
 @media (max-width:420px){.aframe::before{right:-20px}.astats{gap:8px}.astats div{padding:12px}}
+
+/* bigger videos */
+.anniv .agrid{grid-template-columns:1fr 1fr;gap:72px}
+.aframe .vid{width:380px;max-width:none}
+.tourband{background:linear-gradient(180deg,#fff 0%,var(--mist) 100%)}
+.tourgrid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.tourband .yr{display:inline-block;background:var(--teal);color:#fff;font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:14px;font-size:.9rem}
+.tframe::before{left:-46px;right:auto;top:-30px}
+.tframe::after{right:-40px;left:auto}
+@media (max-width:1040px){.aframe .vid{width:320px}}
+@media (max-width:860px){.anniv .agrid,.tourgrid{grid-template-columns:1fr;gap:44px}.aframe .vid{width:min(78vw,330px)}}
+@media (max-width:600px){.aframe::before{width:120px;height:120px;right:-12px;top:-24px}.tframe::before{left:-12px;right:auto}.aframe::after{display:none}.abadge{left:-6px}}
+html,body{overflow-x:clip}
 </style>
 </head>
 <body>
@@ -640,7 +653,7 @@ img.avatar{object-fit:cover}
 
   <section class="anniv"><div class="wrap">
     <div class="agrid">
-      <div class="aframe"><div class="vid"><video class="lv" data-src="/media/anniversary.mp4" poster="/media/anniversary.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Truederm first anniversary celebration at the clinic in Lajpat Nagar"></video><button class="vbtn" type="button" aria-label="Pause video"><span>❚❚</span></button></div><span class="abadge"><b>1</b><small>year of<br>Truederm</small></span></div>
+      <div class="aframe"><div class="vid" style="background:#0e3a3f url(/media/anniversary.jpg) center/cover"><video class="lv" data-src="/media/anniversary.mp4" poster="/media/anniversary.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Truederm first anniversary celebration at the clinic in Lajpat Nagar"></video><button class="vbtn" type="button" aria-label="Pause video"><span>❚❚</span></button></div><span class="abadge"><b>1</b><small>year of<br>Truederm</small></span></div>
       <div>
         <span class="yr">Our first anniversary</span>
         <h2>One year of honest skin care in Lajpat Nagar</h2>
@@ -714,7 +727,7 @@ img.avatar{object-fit:cover}
       <h2>Training</h2>
       <p>Dr. Rajat Choudhary completed his MBBS at AIIMS Jodhpur and his MD in Dermatology, Venereology and Leprology at PGIMER Chandigarh, one of India's leading medical institutes. He then completed three years of senior residency at AIIMS New Delhi, and continued as Consultant Dermatologist (Assistant Professor) at AIIMS New Delhi for one year before moving to private practice. He also holds the MRCP (SCE) in Dermatology from the United Kingdom.</p>
       <p>He completed observerships in surgical dermatology, including Mohs micrographic surgery for skin cancer, at Texas Surgical Dermatology in Houston, USA, and at Venkat Center for Skin, ENT &amp; Plastic Surgery in Bengaluru.</p>
-      <div class="vrow"><div class="vid"><video class="lv" data-src="/media/credentials.mp4" poster="/media/credentials.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Dr. Rajat's certificates and awards at Truederm"></video><button class="vbtn" type="button" aria-label="Pause video"><span>❚❚</span></button></div><p class="vcap">Certificates and awards in Dr. Rajat's room.</p></div>
+      <div class="vrow"><div class="vid" style="background:#0e3a3f url(/media/credentials.jpg) center/cover"><video class="lv" data-src="/media/credentials.mp4" poster="/media/credentials.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Dr. Rajat's certificates and awards at Truederm"></video><button class="vbtn" type="button" aria-label="Pause video"><span>❚❚</span></button></div><p class="vcap">Certificates and awards in Dr. Rajat's room.</p></div>
       <h2>Recognition</h2>
       <ul class="ticks"><li>Best Young Researcher, DERMACON 2024</li><li>Presenter at international and national conferences, including the American Academy of Dermatology (AAD) 2023</li><li>Winner of several scientific paper competitions and quizzes</li></ul>
       <h2>How he practises</h2>
@@ -732,15 +745,24 @@ img.avatar{object-fit:cover}
       <p>The clinic treats medical skin conditions, hair loss and aesthetic concerns, and performs dermatosurgical procedures such as subcision, nanofat transfer, xanthelasma removal, lipoma and cyst excision, earlobe repair, skin cancer surgery, vitiligo grafting and scar revision in-house.</p>
       <h2>What to expect at your visit</h2>
       <ol class="steps"><li>A detailed conversation about your concern and history</li><li>Examination, including dermoscopy where useful</li><li>A clear plan with costs and expected results explained</li><li>Follow-up visits to track progress with photographs</li></ol>
-      <div class="clinicvid"><div class="vid"><video class="lv" data-src="/media/clinic-tour.mp4" poster="/media/clinic-tour.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Walk-through of the Truederm clinic in Lajpat Nagar"></video><button class="vbtn" type="button" aria-label="Pause video"><span>❚❚</span></button></div><div><h3>Take a quick tour</h3><p>Walk in with us: the Truederm entrance and doctor's board, the waiting lounge and reception, and the way to our two procedure rooms on the third floor of A-10, Lajpat Nagar II.</p><a class="btn btn-teal" href="#/contact">Book a visit</a></div></div>
+      <dl class="info" style="margin-top:1.6em"><dt>Address</dt><dd>Third Floor, A-10, Block A, above Café Coffee Day, Lajpat Nagar II, New Delhi – 110024</dd><dt>Timings</dt><dd>Mon, Wed – Sun: 10:00 am – 7:00 pm<br>Tuesday: Closed</dd></dl>
+      <p style="margin-top:20px"><a class="btn btn-teal" href="https://www.google.com/maps/dir/?api=1&amp;destination=28.5698923,77.2386265" target="_blank" rel="noopener">Get directions</a></p>
     </div>
     <div>
       <div class="gal">
         <figure><div class="pic im-consult" role="img" aria-label="Dr. Rajat's consultation room at Truederm"></div><figcaption>Consultation room</figcaption></figure>
         <figure><div class="pic im-rooms" role="img" aria-label="Procedure rooms at Truederm"></div><figcaption>Procedure rooms</figcaption></figure>
       </div>
-      <dl class="info"><dt>Address</dt><dd>Third Floor, A-10, Block A, above Café Coffee Day, Lajpat Nagar II, New Delhi – 110024</dd><dt>Timings</dt><dd>Mon, Wed – Sun: 10:00 am – 7:00 pm<br>Tuesday: Closed</dd></dl>
-      <p style="margin-top:20px"><a class="btn btn-teal" href="https://www.google.com/maps/dir/?api=1&amp;destination=28.5698923,77.2386265" target="_blank" rel="noopener">Get directions</a></p>
+    </div>
+  </div></section>
+  <section class="tourband"><div class="wrap tourgrid">
+    <div class="aframe tframe"><div class="vid" style="background:#0e3a3f url(/media/clinic-tour.jpg) center/cover"><video class="lv" data-src="/media/clinic-tour.mp4" poster="/media/clinic-tour.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Walk-through of the Truederm clinic in Lajpat Nagar"></video><button class="vbtn" type="button" aria-label="Pause video"><span>❚❚</span></button></div></div>
+    <div>
+      <span class="yr">Clinic tour</span>
+      <h2>Step inside Truederm</h2>
+      <p class="lede">Take a quick walk with us before your first visit, so you know exactly where you are going.</p>
+      <ul class="ticks"><li>Entrance with Dr. Rajat's board, on the third floor of A-10, Lajpat Nagar II</li><li>A calm waiting lounge and reception</li><li>Two private procedure rooms with modern lasers</li><li>A short walk from Lajpat Nagar metro station</li></ul>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><a class="btn btn-sun" href="#/contact">Book a visit</a><a class="btn btn-line" href="https://www.google.com/maps/dir/?api=1&amp;destination=28.5698923,77.2386265" target="_blank" rel="noopener">Get directions</a></div>
     </div>
   </div></section><section><div class="wrap"><div class="cta"><div><h2>Not sure which treatment you need?</h2><p>Start with a consultation. Dr. Rajat will examine your skin and recommend only what is necessary.</p></div>
   <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-sun" href="#/contact">Book appointment</a><a class="btn" style="border-color:#fff;color:#fff" href="https://wa.me/919311646433?text=Hi%20Dr.%20Rajat%2C%20I%20would%20like%20to%20book%20an%20appointment%20at%20Truederm." target="_blank" rel="noopener">Chat on WhatsApp</a></div></div></div></section></div>
@@ -1971,7 +1993,7 @@ function ctaBlock(title="Not sure which treatment you need?", text="Start with a
 }
 const ANNIV_PICS = ["DSC_5162","DSC_5076","DSC_5189","DSC_5109","DSC_5204","DSC_5143","DSC_5219","DSC_5170","DSC_5225","DSC_5238"];
 function vidBox(name, label){
-  return `<div class="vid"><video class="lv" data-src="/media/${name}.mp4" poster="/media/${name}.jpg" muted loop playsinline preload="none" aria-label="${esc(label)}"></video><button class="vbtn" type="button" aria-label="Pause video"><span>❚❚</span></button></div>`;
+  return `<div class="vid" style="background:#0e3a3f url(/media/${name}.jpg) center/cover"><video class="lv" data-src="/media/${name}.mp4" poster="/media/${name}.jpg" muted loop playsinline preload="none" aria-label="${esc(label)}"></video><button class="vbtn" type="button" aria-label="Pause video"><span>❚❚</span></button></div>`;
 }
 function faqList(list){ return list.map(([q,a]) => `<details class="q"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join(""); }
 function tIndex(){
@@ -2220,15 +2242,24 @@ home(){
       <p>The clinic treats medical skin conditions, hair loss and aesthetic concerns, and performs dermatosurgical procedures such as subcision, nanofat transfer, xanthelasma removal, lipoma and cyst excision, earlobe repair, skin cancer surgery, vitiligo grafting and scar revision in-house.</p>
       <h2>What to expect at your visit</h2>
       <ol class="steps"><li>A detailed conversation about your concern and history</li><li>Examination, including dermoscopy where useful</li><li>A clear plan with costs and expected results explained</li><li>Follow-up visits to track progress with photographs</li></ol>
-      <div class="clinicvid">${vidBox("clinic-tour","Walk-through of the Truederm clinic in Lajpat Nagar")}<div><h3>Take a quick tour</h3><p>Walk in with us: the Truederm entrance and doctor's board, the waiting lounge and reception, and the way to our two procedure rooms on the third floor of A-10, Lajpat Nagar II.</p><a class="btn btn-teal" href="#/contact">Book a visit</a></div></div>
+      <dl class="info" style="margin-top:1.6em"><dt>Address</dt><dd>${esc(CONFIG.address)}</dd><dt>Timings</dt><dd>${CONFIG.hours.map(h=>`${h[0]}: ${h[1]}`).join("<br>")}</dd></dl>
+      <p style="margin-top:20px"><a class="btn btn-teal" href="${mapLink}" target="_blank" rel="noopener">Get directions</a></p>
     </div>
     <div>
       <div class="gal">
         <figure><div class="pic im-consult" role="img" aria-label="Dr. Rajat's consultation room at Truederm"></div><figcaption>Consultation room</figcaption></figure>
         <figure><div class="pic im-rooms" role="img" aria-label="Procedure rooms at Truederm"></div><figcaption>Procedure rooms</figcaption></figure>
       </div>
-      <dl class="info"><dt>Address</dt><dd>${esc(CONFIG.address)}</dd><dt>Timings</dt><dd>${CONFIG.hours.map(h=>`${h[0]}: ${h[1]}`).join("<br>")}</dd></dl>
-      <p style="margin-top:20px"><a class="btn btn-teal" href="${mapLink}" target="_blank" rel="noopener">Get directions</a></p>
+    </div>
+  </div></section>
+  <section class="tourband"><div class="wrap tourgrid">
+    <div class="aframe tframe">${vidBox("clinic-tour","Walk-through of the Truederm clinic in Lajpat Nagar")}</div>
+    <div>
+      <span class="yr">Clinic tour</span>
+      <h2>Step inside Truederm</h2>
+      <p class="lede">Take a quick walk with us before your first visit, so you know exactly where you are going.</p>
+      <ul class="ticks"><li>Entrance with Dr. Rajat's board, on the third floor of A-10, Lajpat Nagar II</li><li>A calm waiting lounge and reception</li><li>Two private procedure rooms with modern lasers</li><li>A short walk from Lajpat Nagar metro station</li></ul>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><a class="btn btn-sun" href="#/contact">Book a visit</a><a class="btn btn-line" href="${mapLink}" target="_blank" rel="noopener">Get directions</a></div>
     </div>
   </div></section>${ctaBlock()}`;
 },
