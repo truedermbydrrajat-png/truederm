@@ -555,6 +555,19 @@ img.avatar{object-fit:cover}
 @media (max-width:860px){.anniv .agrid,.tourgrid{grid-template-columns:1fr;gap:44px}.aframe .vid{width:min(78vw,330px)}}
 @media (max-width:600px){.aframe::before{width:120px;height:120px;right:-12px;top:-24px}.tframe::before{left:-12px;right:auto}.aframe::after{display:none}.abadge{left:-6px}}
 html,body{overflow-x:clip}
+
+/* tighter spacing */
+section{padding:clamp(36px,4.5vw,64px) 0}
+.hero{padding:clamp(32px,4.5vw,60px) 0 0}
+.phead{padding:clamp(28px,4vw,48px) 0 clamp(24px,3.5vw,40px)}
+section:not(.mist):not(.band):not(.anniv):not(.tourband):not(.hero) + section:not(.mist):not(.band):not(.anniv):not(.tourband){padding-top:0}
+.anniv .agrid,.tourgrid{gap:clamp(28px,4vw,56px)}
+.astrip-head{margin-top:32px}
+.prose h2{margin-top:1.2em}
+.creds{padding:16px 0 22px}
+.hero .ctas{margin:22px 0 30px}
+footer.site{padding:48px 0 40px}
+@media (max-width:860px){footer.site{padding-bottom:110px}}
 </style>
 </head>
 <body>
