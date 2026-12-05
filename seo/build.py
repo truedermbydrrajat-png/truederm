@@ -25,12 +25,12 @@ BRAND = "Truederm by Dr. Rajat"
 
 # Descriptions for the fixed pages (treatment and blog pages use their own summaries).
 PAGE_DESC = {
-    "": "Skin, hair and aesthetic treatments by Dr. Rajat, MD Dermatology (PGIMER Chandigarh), ex-AIIMS New Delhi. Evidence-based, minimal and affordable care in Lajpat Nagar, New Delhi.",
-    "about-dr-rajat": "Dr. Rajat Choudhary is a dermatologist and dermatosurgeon trained at AIIMS New Delhi and PGIMER Chandigarh, practising at Truederm in Lajpat Nagar II, New Delhi.",
+    "": "Skin, hair and aesthetic treatments by Dr. Rajat, MD Dermatology (PGIMER Chandigarh), ex-faculty, AIIMS New Delhi. Evidence-based, minimal and affordable care in Lajpat Nagar, New Delhi.",
+    "about-dr-rajat": "Dr. Rajat Choudhary is a dermatologist and dermatosurgeon former faculty at AIIMS New Delhi, trained at PGIMER Chandigarh, practising at Truederm in Lajpat Nagar II, New Delhi.",
     "about-clinic": "Truederm by Dr. Rajat is a doctor-led skin, hair and aesthetics clinic in Lajpat Nagar II, New Delhi. See the clinic, timings and how a visit works.",
     "conditions": "Skin, hair and nail conditions treated at Truederm, Lajpat Nagar: acne, acne scars, pigmentation, hair fall, vitiligo, warts, moles and more.",
-    "treatments": "All treatments at Truederm by Dr. Rajat, Lajpat Nagar: acne scar treatment, lasers, PRP, hair transplant, vitiligo surgery, Botox, fillers and more.",
-    "before-after": "Before and after results of acne scar, pigmentation, hair and skin treatments by Dr. Rajat at Truederm, Lajpat Nagar, New Delhi.",
+    "treatments": "Treatments by Dr. Rajat in Lajpat Nagar, Delhi: acne scars, nanofat, FUE hair transplant, electrolysis, xanthelasma, lipoma, cyst and skin cancer surgery, lasers and more.",
+    "before-after": "Before and after results of acne, acne scar, scar revision, xanthelasma excision and aesthetic treatments by Dr. Rajat at Truederm, Lajpat Nagar, New Delhi.",
     "reviews": "Patient reviews of Dr. Rajat and Truederm, Lajpat Nagar, New Delhi, from Google and Practo.",
     "blog": "Dr. Rajat explains: clear, evidence-based articles on acne scars, hair fall, pigmentation, fillers, sunscreen and vitiligo.",
     "faqs": "Answers to common questions about appointments, fees, treatments and visiting Truederm by Dr. Rajat in Lajpat Nagar, New Delhi.",
@@ -103,6 +103,10 @@ def page_head(path: str, title: str, desc: str, extra_ld=None) -> str:
         f'<meta property="og:description" content="{d}">',
         f'<meta name="twitter:title" content="{t}">',
         f'<meta name="twitter:description" content="{d}">',
+        f'<meta property="og:image" content="{SITE}/og-image.jpg">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        f'<meta name="twitter:image" content="{SITE}/og-image.jpg">',
     ]
     for ld in extra_ld or []:
         out.append('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>")
@@ -156,9 +160,18 @@ def prerender(template_dir: Path):
             info["path"] = r
             pages.append(info)
         faqs = pg.evaluate("() => FAQS")
+        treat = pg.evaluate("() => T.map(t => ({slug: t.slug, name: t.name, faqs: t.faqs, group: (GROUPS.find(g => g.id === t.group) || {}).name}))")
+        # Social share image (1200x630) made from the clinic photo already in the page.
+        pg.set_viewport_size({"width": 1200, "height": 630})
+        pg.evaluate("""() => { document.body.innerHTML = '<div class="im-consult" style="position:fixed;inset:0;background-size:cover;background-position:center 30%"></div>'
+          + '<div style="position:fixed;left:0;right:0;bottom:0;padding:28px 44px;background:linear-gradient(0deg,rgba(14,58,63,.92),rgba(14,58,63,0));color:#fff;font:600 38px/1.2 Georgia,serif">'
+          + 'Truederm by Dr. Rajat<div style="font:400 24px/1.4 Arial,sans-serif;margin-top:6px">Dermatologist &amp; dermatosurgeon · Ex-Faculty, AIIMS New Delhi · Lajpat Nagar, Delhi</div></div>';
+          window.scrollTo(0,0); }""")
+        pg.wait_for_timeout(300)
+        og_jpg = pg.screenshot(type="jpeg", quality=85)
         browser.close()
     srv.shutdown()
-    return pages, faqs
+    return pages, faqs, treat, og_jpg
 
 
 def main():
@@ -171,7 +184,9 @@ def main():
     tmp = out / "_template"
     tmp.mkdir(exist_ok=True)
     (tmp / "index.html").write_text(s, encoding="utf-8")
-    pages, faqs = prerender(tmp)
+    pages, faqs, treat, og_jpg = prerender(tmp)
+    (out / "og-image.jpg").write_bytes(og_jpg)
+    tmap = {t["slug"]: t for t in treat}
     (tmp / "index.html").unlink()
     tmp.rmdir()
 
@@ -202,6 +217,19 @@ def main():
                        "description": desc, "about": {"@type": "MedicalProcedure", "name": p["ld"]["name"]},
                        "reviewedBy": {"@type": "Physician", "name": "Dr. Rajat Choudhary"},
                        "provider": {"@id": f"{SITE}/#clinic"}})
+        if path.startswith("treatments/"):
+            t = tmap.get(path.split("/")[1])
+            if t and t["faqs"]:
+                ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                    {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in t["faqs"]]})
+        if path == "treatments":
+            ld.append({"@context": "https://schema.org", "@type": "ItemList", "name": "Treatments at Truederm by Dr. Rajat",
+                       "itemListElement": [{"@type": "ListItem", "position": n + 1, "name": t["name"],
+                                            "url": f"{SITE}/treatments/{t['slug']}/"} for n, t in enumerate(treat)]})
+        if not path:
+            ld.append({"@context": "https://schema.org", "@type": "MedicalClinic", "@id": f"{SITE}/#clinic",
+                       "availableService": [{"@type": "MedicalProcedure", "name": t["name"],
+                                             "url": f"{SITE}/treatments/{t['slug']}/"} for t in treat]})
         if path.startswith("blog/"):
             ld.append({"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["ld"]["title"], "url": url,
                        "description": desc, "author": {"@type": "Physician", "name": "Dr. Rajat Choudhary"},
